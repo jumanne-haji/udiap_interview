@@ -1,0 +1,232 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'activeCareerId', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && (!('activeCareerId' in data) || (data.activeCareerId is string && data.activeCareerId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerProfile(data, userId, careerId) {
+      return data.keys().hasAll(['id', 'userId', 'careerTitle', 'industry', 'experienceLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'careerTitle', 'industry', 'experienceLevel', 'targetCompanies', 'decisionFocus', 'createdAt', 'updatedAt'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == careerId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.careerTitle is string
+        && data.careerTitle.size() >= 2
+        && data.careerTitle.size() <= 140
+        && data.industry is string
+        && data.industry.size() >= 2
+        && data.industry.size() <= 100
+        && data.experienceLevel is string
+        && data.experienceLevel in ['Entry-Level', 'Mid-Career', 'Senior', 'Staff / Principal', 'Executive']
+        && (!('targetCompanies' in data) || (data.targetCompanies is string && data.targetCompanies.size() <= 300))
+        && (!('decisionFocus' in data) || (data.decisionFocus is string && data.decisionFocus.size() <= 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchDossier(data, userId, dossierId) {
+      return data.keys().hasAll(['id', 'userId', 'query', 'executiveSummary', 'reportMarkdown', 'keySignals', 'sources', 'browsedUrls', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'careerId', 'careerTitle', 'query', 'executiveSummary', 'reportMarkdown', 'keySignals', 'sources', 'browsedUrls', 'createdAt', 'updatedAt'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == dossierId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && (!('careerId' in data) || (data.careerId is string && data.careerId.size() <= 128))
+        && (!('careerTitle' in data) || (data.careerTitle is string && data.careerTitle.size() <= 140))
+        && data.query is string
+        && data.query.size() >= 2
+        && data.query.size() <= 500
+        && data.executiveSummary is string
+        && data.executiveSummary.size() >= 1
+        && data.executiveSummary.size() <= 4000
+        && data.reportMarkdown is string
+        && data.reportMarkdown.size() >= 1
+        && data.reportMarkdown.size() <= 50000
+        && data.keySignals is list
+        && data.keySignals.size() <= 12
+        && (data.keySignals.size() == 0 || data.keySignals[0] is string)
+        && data.sources is list
+        && data.sources.size() <= 30
+        && (data.sources.size() == 0 || data.sources[0] is map)
+        && data.browsedUrls is list
+        && data.browsedUrls.size() <= 20
+        && (data.browsedUrls.size() == 0 || data.browsedUrls[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerInterview(data, userId, interviewId) {
+      return data.keys().hasAll(['id', 'userId', 'careerId', 'careerTitle', 'status', 'focusMode', 'questions', 'answers', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'careerId', 'careerTitle', 'dossierId', 'status', 'focusMode', 'questions', 'answers', 'overallSummary', 'decisionStyleInsight', 'overallScore', 'createdAt', 'updatedAt'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == interviewId
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.careerId is string
+        && isValidId(data.careerId)
+        && (!('dossierId' in data) || (data.dossierId is string && data.dossierId.size() <= 128))
+        && data.careerTitle is string
+        && data.careerTitle.size() >= 2
+        && data.careerTitle.size() <= 140
+        && data.status is string
+        && data.status in ['in_progress', 'completed']
+        && data.focusMode is string
+        && data.focusMode.size() >= 2
+        && data.focusMode.size() <= 100
+        && data.questions is list
+        && data.questions.size() >= 1
+        && data.questions.size() <= 15
+        && data.questions[0] is map
+        && data.answers is list
+        && data.answers.size() <= 15
+        && (data.answers.size() == 0 || data.answers[0] is map)
+        && (!('overallSummary' in data) || (data.overallSummary is string && data.overallSummary.size() <= 5000))
+        && (!('decisionStyleInsight' in data) || (data.decisionStyleInsight is string && data.decisionStyleInsight.size() <= 2500))
+        && (!('overallScore' in data) || (data.overallScore is number && data.overallScore >= 0 && data.overallScore <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'activeCareerId', 'updatedAt']);
+      allow delete: if false;
+
+      match /careers/{careerId} {
+        allow get: if isValidId(userId) && isValidId(careerId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(careerId)
+          && isVerifiedOwner(userId)
+          && isValidCareerProfile(incoming(), userId, careerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(careerId)
+          && isVerifiedOwner(userId)
+          && isValidCareerProfile(incoming(), userId, careerId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['careerTitle', 'industry', 'experienceLevel', 'targetCompanies', 'decisionFocus', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(careerId) && isVerifiedOwner(userId);
+      }
+
+      match /researchDossiers/{dossierId} {
+        allow get: if isValidId(userId) && isValidId(dossierId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(dossierId)
+          && isVerifiedOwner(userId)
+          && isValidResearchDossier(incoming(), userId, dossierId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (!('careerId' in incoming()) || incoming().careerId == '' || exists(/databases/$(database)/documents/users/$(userId)/careers/$(incoming().careerId)));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(dossierId) && isVerifiedOwner(userId);
+      }
+
+      match /interviews/{interviewId} {
+        allow get: if isValidId(userId) && isValidId(interviewId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(interviewId)
+          && isVerifiedOwner(userId)
+          && isValidCareerInterview(incoming(), userId, interviewId)
+          && incoming().status == 'in_progress'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/careers/$(incoming().careerId));
+        allow update: if isValidId(userId)
+          && isValidId(interviewId)
+          && isVerifiedOwner(userId)
+          && existing().status != 'completed'
+          && isValidCareerInterview(incoming(), userId, interviewId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().careerId == existing().careerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (incoming().status == 'in_progress' && incoming().diff(existing()).affectedKeys().hasOnly(['answers', 'updatedAt']))
+            ||
+            (incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly(['answers', 'status', 'overallSummary', 'decisionStyleInsight', 'overallScore', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(interviewId) && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

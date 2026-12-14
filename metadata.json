@@ -1,0 +1,6 @@
+{
+  "name": "UDIAP — Career Intelligence & Autonomous Research",
+  "description": "Autonomous web-browsing AI research platform and career-calibrated interview studio built on decision intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

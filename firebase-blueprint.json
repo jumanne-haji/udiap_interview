@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account record storing display identity and active registered career reference.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "activeCareerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CareerProfile": {
+      "title": "Career Profile",
+      "description": "Registered career specialization, seniority, industry, and cognitive decision focus.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "careerTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "industry": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["Entry-Level", "Mid-Career", "Senior", "Staff / Principal", "Executive"]
+        },
+        "targetCompanies": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "decisionFocus": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "careerTitle", "industry", "experienceLevel", "createdAt", "updatedAt"]
+    },
+    "ResearchDossier": {
+      "title": "Research Dossier",
+      "description": "Autonomous web research dossier with verified sources and executive synthesis.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "careerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "careerTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "query": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "executiveSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "reportMarkdown": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50000
+        },
+        "keySignals": {
+          "type": "array"
+        },
+        "sources": {
+          "type": "array"
+        },
+        "browsedUrls": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "query", "executiveSummary", "reportMarkdown", "keySignals", "sources", "browsedUrls", "createdAt", "updatedAt"]
+    },
+    "CareerInterview": {
+      "title": "Career Interview",
+      "description": "Tailored interview session generated for a registered career with candidate responses and evaluation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "careerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "careerTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "dossierId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "focusMode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "questions": {
+          "type": "array"
+        },
+        "answers": {
+          "type": "array"
+        },
+        "overallSummary": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "decisionStyleInsight": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "overallScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "careerId", "careerTitle", "status", "focusMode", "questions", "answers", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user account and active career pointer."
+    },
+    "/users/{userId}/careers/{careerId}": {
+      "schema": { "$ref": "#/entities/CareerProfile" },
+      "description": "Registered career tracks belonging to the user."
+    },
+    "/users/{userId}/researchDossiers/{dossierId}": {
+      "schema": { "$ref": "#/entities/ResearchDossier" },
+      "description": "Saved autonomous web research dossiers belonging to the user."
+    },
+    "/users/{userId}/interviews/{interviewId}": {
+      "schema": { "$ref": "#/entities/CareerInterview" },
+      "description": "Generated interviews and completed evaluations tied to the user's registered career."
+    }
+  }
+}
